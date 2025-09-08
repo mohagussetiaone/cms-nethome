@@ -7,6 +7,7 @@ import { AuthenticatedLayout } from "@/components/layout/authenticated-layout";
 
 // Layout
 const Home = lazy(() => import("@/pages/dashboard"));
+const Content = lazy(() => import("@/pages/content"));
 
 const SignIn = lazy(() => import("./pages/auth/sign-in"));
 const SignUp = lazy(() => import("./pages/auth/sign-up"));
@@ -31,6 +32,15 @@ export const router = createBrowserRouter([
             element: (
               <Suspense fallback={<h1>Loading</h1>}>
                 <Home />
+              </Suspense>
+            ),
+          },
+          {
+            path: "/content",
+            // loader: authLoader,
+            element: (
+              <Suspense fallback={<h1>Loading</h1>}>
+                <Content />
               </Suspense>
             ),
           },
