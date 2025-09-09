@@ -8,7 +8,7 @@ type DataTablePaginationProps<TData> = {
   table: Table<TData>;
 };
 
-export function DataTablePagination<TData>({ table }: DataTablePaginationProps<TData>) {
+export function TablePagination<TData>({ table }: DataTablePaginationProps<TData>) {
   const currentPage = table.getState().pagination.pageIndex + 1;
   const totalPages = table.getPageCount();
   const pageNumbers = getPageNumbers(currentPage, totalPages);

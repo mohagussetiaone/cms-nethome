@@ -5,7 +5,6 @@ import {
   type VisibilityState,
   type ColumnFiltersState,
   type PaginationState,
-  flexRender,
   getCoreRowModel,
   getFacetedRowModel,
   getFacetedUniqueValues,
@@ -15,9 +14,10 @@ import {
   useReactTable,
   type ColumnDef,
 } from "@tanstack/react-table";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DataTablePagination } from "./TablePagination";
-import { DataTableToolbar } from "@/components/data-table";
+import { TablePagination } from "./TablePagination";
+import { TableToolbar } from "./TableTollbar";
+import { TableBulkActions } from "./TableBulkAction";
+import TableContainer from "./TableContainer";
 
 export interface FilterOption {
   columnId: string;
@@ -28,16 +28,23 @@ export interface FilterOption {
 interface DataTableProps<TData> {
   data: TData[];
   columns: ColumnDef<TData>[];
-  filterOptions?: FilterOption[];
+  filterOptions?: {
+    columnId: string;
+    title: string;
+    options: {
+      label: string;
+      value: string;
+      icon?: React.ComponentType<{ className?: string }>;
+    }[];
+  }[];
   searchPlaceholder?: string;
   enableRowSelection?: boolean;
   onRowSelectionChange?: (selectedRows: TData[]) => void;
 }
 
-export function TableCard<TData>({ data, columns, filterOptions = [], searchPlaceholder = "Filter...", enableRowSelection = false, onRowSelectionChange }: DataTableProps<TData>) {
+export function TableCard<TData>({ data, columns, filterOptions = [], searchPlaceholder = "Search...", enableRowSelection = false, onRowSelectionChange }: DataTableProps<TData>) {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // State untuk tabel
   const [rowSelection, setRowSelection] = useState({});
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
@@ -102,40 +109,10 @@ export function TableCard<TData>({ data, columns, filterOptions = [], searchPlac
 
   return (
     <div className='space-y-4 max-sm:has-[div[role="toolbar"]]:mb-16'>
-      <DataTableToolbar table={table} searchPlaceholder={searchPlaceholder} filters={filterOptions} />
-      <div className="overflow-hidden rounded-md border">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} colSpan={header.colSpan}>
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No results.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-      <DataTablePagination table={table} />
+      <TableToolbar table={table} searchPlaceholder={searchPlaceholder} filters={filterOptions} />
+      <TableContainer table={table} />
+      <TablePagination table={table} />
+      <TableBulkActions table={table} />
     </div>
   );
 }
